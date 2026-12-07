@@ -42,13 +42,24 @@ python3 main.py
 ## Структура проекта
 
 - `main.py` — точка входа приложения, инициализация `QApplication`, подключение таблицы стилей и запуск главного окна `MainWindow`.
-- `models.py` — сущности предметной области (`User`, `Role`, `Exhibition`, `Company`, `Product`, `Cart`, `Order`, `OrderItem`, `Ticket`, `Chat`, `Message`), интерфейсы (`PaymentGateway`, `VideoServer`, `ExternalTranslator`, `RecommendationModel`), сервисы (`CatalogService`, `TicketService`, `OrderService`, `ChatService`, `NotificationService`, `OrganizerService`, `ModerationService`) и модели из диаграмм направлений развития (`Stream`, `StreamStatus`, `StreamChat`, `StreamService`, `Language`, `Translation`, `TranslationService`, `InterestProfile`, `Recommendation`, `RecommendationService`, `AnalyticsEvent`, `AnalyticsService`).
-- `state_machine.py` — перечисление состояний интерфейса (`InterfaceState`) и конечный автомат переходов (`InterfaceStateMachine`) согласно диаграмме состояний пользовательского интерфейса.
+- `models.py` — сущности предметной области (`User`, `Role`, `Exhibition`, `Company`, `Product`, `Cart`, `Order`, `OrderItem`, `Ticket`, `Chat`, `Message`), интерфейсы (`PaymentGateway`, `VideoServer`, `ExternalTranslator`, `RecommendationModel`), сервисы (`CatalogService`, `TicketService`, `OrderService`, `ChatService`, `NotificationService`) и модели из диаграмм направлений развития (`Stream`, `StreamStatus`, `StreamChat`, `StreamService`, `Language`, `Translation`, `TranslationService`, `InterestProfile`, `Recommendation`, `RecommendationService`, `AnalyticsEvent`, `AnalyticsService`), а также добавленные для полноты сценариев сервисы `OrganizerService` и `ModerationService`.
+- `state_machine.py` — перечисление состояний интерфейса (`InterfaceState`) и конечный автомат переходов (`InterfaceStateMachine`) согласно диаграмме состояний пользовательского интерфейса (дополнен состоянием `ROLE_WORKSPACE`).
 - `ui/__init__.py` — экспорт главного окна `MainWindow`.
 - `ui/styles.py` — стили оформления интерфейса `ExpoOnline` (цветовая палитра, карточки, кнопки, выпадающие списки, фильтры).
 - `ui/header.py` — верхняя навигационная панель `TopNavBar`.
-- `ui/screens.py` — реализация всех 9 экранов из макетов (`LoginScreen`, `ExhibitionsListScreen`, `ExhibitionDetailScreen`, `CompanyShowcaseScreen`, `CartCheckoutScreen`, `CabinetScreen`, `MyTicketsScreen`, `TicketDetailScreen`, `MyOrdersScreen`), рабочего пространства ролей (`RoleWorkspaceScreen`) и контроллера переключения окон `MainWindow`.
+- `ui/screens.py` — реализация всех 9 экранов из макетов (`LoginScreen`, `ExhibitionsListScreen`, `ExhibitionDetailScreen`, `CompanyShowcaseScreen`, `CartCheckoutScreen`, `CabinetScreen`, `MyTicketsScreen`, `TicketDetailScreen`, `MyOrdersScreen`), дополнительно добавленный экран рабочего пространства ролей `RoleWorkspaceScreen` и контроллер переключения окон `MainWindow`.
 - `.gitignore` — исключение служебных файлов виртуального окружения, кэша Python и настроек IDE.
+
+---
+
+## Что добавлено сверх исходных диаграмм и почему
+
+Поскольку на диаграмме вариантов использования (`USE.drawio.jpg`) и в текстовом описании ЛР №1 присутствуют роли и действия, для которых на базовой диаграмме классов и в макетах экранов не было отдельных классов или форм, в прототип были добавлены следующие элементы:
+
+- **`RoleWorkspaceScreen` (`ui/screens.py`) и состояние `InterfaceState.ROLE_WORKSPACE` (`state_machine.py`)**: добавлены, чтобы поддержать сценарии ролей **Организатор**, **Компания-участник**, **Модератор / Поддержка** и дополнительные действия **Посетителя** (запрос карты зала и маршрут до стенда), поскольку в графических макетах `1_Вход` — `9-Мои_заказы` показаны только экраны посетителя без отдельных окон для остальных ролей.
+- **`OrganizerService` (`models.py`)**: добавлен для инкапсуляции действий организатора с диаграммы вариантов использования («Создать мероприятие», «Добавить информацию», «Настроить продажу билетов»), так как на базовой диаграмме классов отдельные операции создания мероприятия и управления продажей билетов не выделены.
+- **`ModerationService` (`models.py`)**: добавлен для сценариев модератора/поддержки («Модерировать контент», «Помогать при сбоях пользователям»), присутствующих на диаграмме вариантов использования, но отсутствующих в классах базовой модели.
+- **Выбор роли и базовая валидация `email` на форме входа (`LoginScreen`)**: добавлены для реализации сценария «Зарегистрироваться и выбрать роль» с проверкой корректности данных (`name@domain.com`), не детализированной на диаграмме классов.
 
 ---
 
